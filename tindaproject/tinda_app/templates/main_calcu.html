@@ -1,0 +1,221 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main calculator | VENDORA</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#EEF2EF;color:#1E2A35}
+  nav{background:#1E2A35;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 32px}
+  .brand{background:#F5B400;color:#1E2A35;font-weight:800;letter-spacing:.03em;padding:10px 20px;border-radius:6px;text-decoration:none;box-shadow:4px 4px 0 #0f161d}
+  .links{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .links a{color:#fff;text-decoration:none;font-weight:600}
+  .links a:hover{color:#F5B400}
+
+  .hero{
+    background:linear-gradient(rgba(30,42,53,.65),rgba(30,42,53,.65)),url("{% static 'images/tindahanbg.jpeg' %}") center/cover no-repeat;
+    color:#fff;
+    min-height:340px;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:48px 32px;
+    border-bottom:8px solid #1E2A35
+  }
+  .hero .welcome{margin:0 0 6px;font-size:1.15rem}
+  .hero h1{margin:0 0 14px;font-family:"Arial Black","Segoe UI",Arial,sans-serif;font-weight:900;line-height:1.05;font-size:clamp(2.2rem,6vw,4.4rem);max-width:900px}
+  .hero p{margin:0;font-size:1.2rem;line-height:1.5;max-width:640px}
+
+  main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+  .msg{padding:13px 18px;border-radius:8px;margin:0 0 20px;font-weight:600;border-left:6px solid #B3261E;background:#FDE8E7;color:#7F1D1D}
+  .msg.success{border-left-color:#1F6F46;background:#E3F5EA;color:#14532D}
+  .card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(30,42,53,.08);margin-bottom:24px}
+  .card h2{margin:0 0 14px;font-size:1.25rem}
+  .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 18px}
+  label{display:block;font-weight:600;margin:12px 0 5px}
+  input,select{width:100%;padding:12px 14px;border:2px solid #CBD5DB;border-radius:8px;font:inherit;background:#fff;color:#1E2A35}
+  input:focus,select:focus{outline:none;border-color:#F5B400}
+  .btn{display:inline-block;margin-top:18px;background:#1E2A35;color:#fff;border:0;border-radius:8px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+  .btn:hover{background:#34475a}
+  .btn.yellow{background:#F5B400;color:#1E2A35}.btn.yellow:hover{background:#ffc933}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stats.three{grid-template-columns:repeat(3,1fr);margin-top:16px}
+  .stat{background:#fff;border-radius:12px;padding:18px 22px;border-top:5px solid #F5B400;box-shadow:0 2px 8px rgba(30,42,53,.08)}
+  .stat small{color:#5B6B77;font-weight:600}
+  .stat b{display:block;font-size:1.7rem;margin-top:4px}
+  .back{text-align:center;margin-top:30px}
+
+  /* Section titles, hints */
+  h3.sec{margin:24px 0 2px;padding-top:16px;border-top:1px solid #E2E8EC;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:#1F6F46}
+  .hint{display:block;margin-top:6px;color:#5B6B77;font-size:.85rem}
+  label small{font-weight:400;color:#5B6B77}
+
+  /* Per piece / pack / kilo / liter: pick ONE, and the right fields show (CSS only, no JavaScript) */
+  .buy{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;margin-top:12px}
+  .buy input[type=radio]{width:20px;height:20px;margin:0;accent-color:#1E2A35}
+  .buy > label{margin:0;cursor:pointer;font-weight:700;color:#1F6F46}
+  .buy .fields{grid-column:1/-1}
+  .t-pack,.t-kilo,.t-liter,.sub{display:none}
+  #by_pack:checked ~ .fields .t-piece,#by_kilo:checked ~ .fields .t-piece,#by_liter:checked ~ .fields .t-piece{display:none}
+  #by_pack:checked ~ .fields .t-pack,#by_kilo:checked ~ .fields .t-kilo,#by_liter:checked ~ .fields .t-liter{display:inline}
+  #by_pack:checked ~ .fields .sub-pack{display:block}
+  .x-pack{display:none}
+  #by_pack:checked ~ .fields .x-pack{display:inline}
+  #by_pack:checked ~ .fields .x-piece{display:none}
+
+  /* Markup of the chosen product shows automatically (CSS only, no JavaScript) */
+  .mk,.custom-box{display:none}
+  .mk-none{display:block}
+  .markup-box{background:#F3F7F4;border:2px dashed #CBD5DB;border-radius:8px;padding:12px 14px;margin-top:12px}
+  .markup-box b{color:#1F6F46}
+  form:has(#item option:not([value=""]):checked) .mk-none{display:none}
+  form:has(#item option[data-cat="essentials"]:checked) .mk-essentials,
+  form:has(#item option[data-cat="snacks"]:checked) .mk-snacks,
+  form:has(#item option[data-cat="drinks"]:checked) .mk-drinks,
+  form:has(#item option[data-cat="cigarettes"]:checked) .mk-cigarettes,
+  form:has(#item option[data-cat="fresh"]:checked) .mk-fresh,
+  form:has(#item option[data-cat="custom"]:checked) .mk-custom{display:block}
+  form:has(#item option[data-cat="custom"]:checked) .custom-box{display:block}
+
+  /* Rounding choice */
+  .seg{display:flex;position:relative;border:2px solid #CBD5DB;border-radius:8px;overflow:hidden}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{flex:1;margin:0;padding:11px 6px;text-align:center;cursor:pointer;font-weight:700}
+  .seg input:checked + label{background:#1E2A35;color:#fff}
+  .seg input:focus-visible + label{outline:3px solid #F5B400;outline-offset:-3px}
+
+  /* Result */
+  .price{background:#1E2A35;color:#fff;border-radius:12px;padding:22px 26px;margin-bottom:16px}
+  .price small{color:#F5B400;font-weight:700;letter-spacing:.06em}
+  .price b{display:block;font-size:clamp(2.4rem,7vw,3.6rem);line-height:1.1;color:#F5B400}
+  @media(max-width:860px){.stats{grid-template-columns:1fr 1fr}.stats.three{grid-template-columns:1fr}nav{padding:14px 18px}.hero{padding:32px 20px;min-height:260px}}
+  @media(max-width:520px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+<a href="{% url 'landing' %}" style="display:block;line-height:0;">
+  <img src="{% static 'images/vendoralogo.png' %}" alt="VENDORA" style="height:44px;width:auto;display:block;">
+</a>  <div class="links">
+    <a href="{% url 'landing' %}">Back to Dashboard</a>
+  </div>
+</nav>
+
+<section class="hero">
+  {% comment %} <p class="welcome">Welcome back, <b>{{ user.username }}</b></p> {% endcomment %}
+  <h1>Main calculator</h1>
+  <p>Find the right selling price, puhunan, and tubo for every item you sell.</p>
+</section>
+
+<main>
+  {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+  {% if error %}
+  <div class="msg" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Enter your item</h2>
+    <form method="post">
+      {% csrf_token %}
+      <label for="item">Produkto <small>(waiting for a selling price)</small></label>
+      {% if products %}
+      <select id="item" name="item" required>
+        <option value="">Pumili ng produkto...</option>
+        {% for p in products %}<option value="{{ p.name }}" data-cat="{{ p.category }}"{% if data.item == p.name %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select>
+      {% else %}
+      <span class="hint">Walang produktong naghihintay ng presyo. <a href="{% url 'inventory' %}">Add a product in Inventory</a> first.</span>
+      {% endif %}
+
+      <h3 class="sec">Markup</h3>
+      <div class="markup-box">
+        <span class="mk mk-none">Pumili ng produkto para makita ang markup nito.</span>
+        {% for key, label in categories %}
+        <span class="mk mk-{{ key }}">{% if key == 'custom' %}Markup: <b>Custom</b>. I-type ang gusto mong porsyento sa ibaba.{% else %}Auto markup: <b>{{ label }}</b>{% endif %}</span>
+        {% endfor %}
+      </div>
+      <div class="custom-box">
+        <label for="custom">Custom markup %</label>
+        <input id="custom" name="custom" type="number" min="0" max="1000" step="0.1" value="{{ data.custom }}" inputmode="decimal" placeholder="e.g. 15">
+      </div>
+
+      <h3 class="sec">Puhunan</h3>
+      <div class="buy">
+        <input type="radio" id="by_piece" name="buy_mode" value="piece"{% if not data.by_pack and not data.by_kilo and not data.by_liter %} checked{% endif %}>
+        <label for="by_piece">Binili kada piraso? (bought per piece)</label>
+        <input type="radio" id="by_pack" name="buy_mode" value="pack"{% if data.by_pack %} checked{% endif %}>
+        <label for="by_pack">Bought in a pack or case?</label>
+        <input type="radio" id="by_kilo" name="buy_mode" value="kilo"{% if data.by_kilo %} checked{% endif %}>
+        <label for="by_kilo">Binili kada kilo? (bought by the kilo)</label>
+        <input type="radio" id="by_liter" name="buy_mode" value="liter"{% if data.by_liter %} checked{% endif %}>
+        <label for="by_liter">Binili kada litro? (bought by the liter)</label>
+
+        <div class="fields">
+          <div>
+            <label for="cost">
+              <span class="t-piece">Cost / piraso (₱)</span><span class="t-pack">Presyo ng pack / case (₱)</span><span class="t-kilo">Presyo kada kilo (₱)</span><span class="t-liter">Presyo kada litro (₱)</span>
+            </label>
+            <input id="cost" name="cost" type="number" min="0" step="0.01" value="{{ data.cost }}" required inputmode="decimal" placeholder="e.g. 18">
+          </div>
+          <div>
+            <label for="extra">Dagdag gastos <small><span class="x-piece">(optional, kada piraso)</span><span class="x-pack">(optional, para sa buong pack)</span></small></label>
+            <input id="extra" name="extra" type="number" min="0" step="0.01" value="{{ data.extra }}" inputmode="decimal" placeholder="0.50">
+          </div>
+          <div class="sub sub-pack">
+            <label for="pieces">Pieces in the pack</label>
+            <input id="pieces" name="pieces" type="number" min="1" step="1" value="{{ data.pieces }}" inputmode="numeric" placeholder="e.g. 24">
+          </div>
+        </div>
+      </div>
+      <span class="hint">Dagdag gastos: yelo, plastic, kuryente, o pamasahe. Kung pack o case ang binili, pang-buong pack ito at hahatiin sa dami ng piraso.</span>
+
+      <h3 class="sec">Presyo</h3>
+      <label id="round-label">I-round ang presyo</label>
+      <div class="seg" role="radiogroup" aria-labelledby="round-label">
+        <input type="radio" id="r1" name="rounding" value="1"{% if data.rounding == "1" %} checked{% endif %}><label for="r1">₱1</label>
+        <input type="radio" id="r50" name="rounding" value="0.5"{% if data.rounding == "0.5" %} checked{% endif %}><label for="r50">50¢</label>
+        <input type="radio" id="r25" name="rounding" value="0.25"{% if data.rounding == "0.25" %} checked{% endif %}><label for="r25">25¢</label>
+        <input type="radio" id="rx" name="rounding" value="exact"{% if data.rounding == "exact" %} checked{% endif %}><label for="rx">Exact</label>
+      </div>
+
+      <label for="daily">Benta kada araw <small>(optional)</small></label>
+      <input id="daily" name="daily" type="number" min="0" step="1" value="{{ data.daily }}" inputmode="numeric" placeholder="e.g. 20 piraso">
+      <span class="hint">Para makita ang tubo kada araw, linggo, at buwan.</span>
+
+      <button type="submit" class="btn yellow">Calculate</button>
+      {% if result %}<button type="submit" name="action" value="save" class="btn" style="margin-left:8px">Save puhunan &amp; price to product</button>{% endif %}
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="card">
+    <h2>Result{% if data.item %} for {{ data.item }}{% endif %}</h2>
+    <div class="price">
+      <small>IBENTA MO NG</small>
+      <b>₱{{ result.price|floatformat:2 }}</b>
+      <span>{{ data.category_label }} · ≈ {{ result.markup|floatformat:1 }}% markup · {{ result.margin|floatformat:1 }}% margin · target: {{ result.target|floatformat:"-1" }}%</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Puhunan (cost)</small><b>₱{{ result.cost|floatformat:2 }}</b></div>
+      <div class="stat"><small>Tubo kada piraso</small><b>₱{{ result.tubo|floatformat:2 }}</b></div>
+      <div class="stat"><small>Markup</small><b>{{ result.markup|floatformat:1 }}%</b></div>
+      <div class="stat"><small>Margin</small><b>{{ result.margin|floatformat:1 }}%</b></div>
+    </div>
+    <span class="hint">Exact price bago i-round: ₱{{ result.exact|floatformat:2 }}</span>
+
+    {% if result.day is not None %}
+    <div class="stats three">
+      <div class="stat"><small>Tubo kada araw</small><b>₱{{ result.day|floatformat:2 }}</b></div>
+      <div class="stat"><small>Tubo kada linggo</small><b>₱{{ result.week|floatformat:2 }}</b></div>
+      <div class="stat"><small>Tubo kada buwan</small><b>₱{{ result.month|floatformat:2 }}</b></div>
+    </div>
+    <span class="hint">Based on {{ data.daily }} piraso a day. A week is 7 days and a month is 30 days.</span>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="back"><a class="btn" href="{% url 'landing' %}">Return to dashboard</a></div>
+</main>
+
+</body>
+</html>

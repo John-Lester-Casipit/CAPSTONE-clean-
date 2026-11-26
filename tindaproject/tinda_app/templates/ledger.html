@@ -1,0 +1,186 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Ledger | VENDORA</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#EEF2EF;color:#1E2A35}
+  nav{background:#1E2A35;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 32px}
+  .brand{background:#F5B400;color:#1E2A35;font-weight:800;letter-spacing:.03em;padding:10px 20px;border-radius:6px;text-decoration:none;box-shadow:4px 4px 0 #0f161d}
+  .links{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .links a{color:#fff;text-decoration:none;font-weight:600}
+  .links a:hover{color:#F5B400}
+  .logout{background:#B3261E;color:#fff;border:0;border-radius:8px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+  .logout:hover{background:#8f1e18}
+
+  /* Photo hero (same look as the dashboard) */
+  .hero{
+    background:linear-gradient(rgba(30,42,53,.65),rgba(30,42,53,.65)),url("{% static 'images/tindahanbg.jpeg' %}") center/cover no-repeat;
+    color:#fff;
+    min-height:340px;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:48px 32px;
+    border-bottom:8px solid #1E2A35
+  }
+  .hero .welcome{margin:0 0 6px;font-size:1.15rem}
+  .hero h1{margin:0 0 14px;font-family:"Arial Black","Segoe UI",Arial,sans-serif;font-weight:900;line-height:1.05;font-size:clamp(2.2rem,6vw,4.4rem);max-width:900px}
+  .hero p{margin:0;font-size:1.2rem;line-height:1.5;max-width:640px}
+
+  main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+  .msg{list-style:none;margin:0 0 20px;padding:0}
+  .msg li{padding:13px 18px;border-radius:8px;margin-bottom:8px;font-weight:600;border-left:6px solid}
+  .msg .success{background:#E3F5EA;color:#14532D;border-color:#1F9D55}
+  .msg .error{background:#FDE8E7;color:#7F1D1D;border-color:#B3261E}
+  .msg .info,.msg .warning{background:#FFF4D6;color:#5C4400;border-color:#F5B400}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+  .stat{background:#fff;border-radius:12px;padding:18px 22px;border-top:5px solid #F5B400}
+  .stat small{color:#5B6B77;font-weight:600}
+  .stat b{display:block;font-size:1.9rem;margin-top:4px}
+  .forms{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+  .card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(30,42,53,.08)}
+  .card h2{margin:0 0 14px;font-size:1.25rem}
+  label{display:block;font-weight:600;margin:12px 0 5px}
+  input,select{width:100%;padding:12px 14px;border:2px solid #CBD5DB;border-radius:8px;font:inherit;background:#fff;color:#1E2A35}
+  input:focus,select:focus{outline:none;border-color:#F5B400}
+  .btn{display:inline-block;margin-top:16px;background:#1E2A35;color:#fff;border:0;border-radius:8px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+  .btn:hover{background:#34475a}
+  .btn:disabled{background:#9AA7B1;cursor:not-allowed}
+  .btn.yellow{background:#F5B400;color:#1E2A35}.btn.yellow:hover{background:#ffc933}
+  .note{color:#5B6B77;font-size:.92rem;margin:6px 0 0}
+  .tables{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:320px}
+  th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #E3E9ED}
+  th{font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:#5B6B77}
+  .num{text-align:right;white-space:nowrap}
+  .badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.8rem;font-weight:700}
+  .owing{background:#FDE8E7;color:#B3261E}
+  .paid{background:#E3F5EA;color:#14532D}
+  .utang{color:#B3261E;font-weight:700}.pay{color:#14532D;font-weight:700}
+  .empty{color:#5B6B77;padding:14px 0}
+  .back{text-align:center;margin-top:30px}
+  @media(max-width:860px){.forms,.tables,.stats{grid-template-columns:1fr}nav{padding:14px 18px}.hero{padding:32px 20px;min-height:260px}}
+</style>
+</head>
+<body>
+
+<nav>
+<a href="{% url 'landing' %}" style="display:block;line-height:0;">
+  <img src="{% static 'images/vendoralogo.png' %}" alt="VENDORA" style="height:44px;width:auto;display:block;">
+</a>  <div class="links">
+    <a href="{% url 'landing' %}">Back to Dashboard</a>
+  </div>
+</nav>
+
+<section class="hero">
+  {% comment %} <p class="welcome">Welcome back, <b>{{ user.username }}</b></p> {% endcomment %}
+  <h1>Customer ledger (utang)</h1>
+  <p>Record utang, collect payments, and see who still owes you.</p>
+</section>
+   
+<main>
+  {% if messages %}
+  <ul class="msg">
+    {% for message in messages %}
+    <li class="{{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <div class="stats">
+    <div class="stat"><small>Total utang outstanding</small><b>₱{{ total_owed|floatformat:2 }}</b></div>
+    <div class="stat"><small>Customers who owe</small><b>{{ owing.count }}</b></div>
+    <div class="stat"><small>Customers on record</small><b>{{ customers.count }}</b></div>
+  </div>
+
+  <div class="forms">
+    <div class="card">
+      <h2>Add utang</h2>
+      <form method="post" action="{% url 'add_utang' %}">
+        {% csrf_token %}
+        <label for="name">Customer name</label>
+        <input id="name" name="name" maxlength="100" required placeholder="e.g. Aling Rosa" autocomplete="off">
+        <label for="amount">Utang amount (₱)</label>
+        <input id="amount" name="amount" type="number" step="0.01" min="0.01" max="9999999.99" required placeholder="0.00" inputmode="decimal">
+        <button type="submit" class="btn yellow">Save utang</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Record payment</h2>
+      {% if owing %}
+      <form method="post" action="{% url 'record_payment' %}">
+        {% csrf_token %}
+        <label for="customer">Customer</label>
+        <select id="customer" name="customer" required>
+          <option value="" disabled selected>Choose a customer</option>
+          {% for c in owing %}
+          <option value="{{ c.id }}">{{ c.name }} (owes ₱{{ c.balance|floatformat:2 }})</option>
+          {% endfor %}
+        </select>
+        <label for="pay_amount">Payment amount (₱)</label>
+        <input id="pay_amount" name="amount" type="number" step="0.01" min="0.01" max="9999999.99" required placeholder="0.00" inputmode="decimal">
+        <p class="note">A payment can't be more than what the customer owes.</p>
+        <button type="submit" class="btn">Save payment</button>
+      </form>
+      {% else %}
+      <p class="empty">Nobody owes you right now. Add utang first to record a payment.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="tables">
+    <div class="card">
+      <h2>Customer balances</h2>
+      {% if customers %}
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Customer</th><th>Status</th><th class="num">Balance</th></tr></thead>
+          <tbody>
+          {% for c in customers %}
+          <tr>
+            <td>{{ c.name }}</td>
+            <td>{% if c.is_paid %}<span class="badge paid">Paid</span>{% else %}<span class="badge owing">Owing</span>{% endif %}</td>
+            <td class="num">₱{{ c.balance|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty">No customers yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Payment history</h2>
+      {% if entries %}
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Date</th><th>Customer</th><th>Type</th><th class="num">Amount</th></tr></thead>
+          <tbody>
+          {% for e in entries %}
+          <tr>
+            <td>{{ e.created_at|date:"M d, h:i A" }}</td>
+            <td>{{ e.customer.name }}</td>
+            <td>{% if e.kind == 'payment' %}<span class="pay">Payment</span>{% else %}<span class="utang">Utang</span>{% endif %}</td>
+            <td class="num">₱{{ e.amount|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Showing the latest 50 records.</p>
+      {% else %}
+      <p class="empty">No records yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="back"><a class="btn" href="{% url 'landing' %}">Return to dashboard</a></div>
+</main>
+
+</body>
+</html>

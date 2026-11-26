@@ -1,0 +1,295 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales | VENDORA</title>
+  <style>
+    :root{
+      --ink:#1c2a33; --muted:#5d6b73; --bg:#eef2ee; --green:#1f6f46; --green-dark:#154d31;
+      --sign:#f4b400; --red:#b3261e; --soft:#e6f1ea;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:90px}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Verdana,sans-serif;line-height:1.5}
+    h1,h2{font-family:"Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;margin:0 0 .6rem;line-height:1.2}
+    h2{font-size:1.25rem}
+    :focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+    [hidden]{display:none!important}
+
+    /* Header */
+    .l-header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;background:var(--ink);padding:.9rem 2rem}
+    .logo{display:block;line-height:0}
+    .logo img{height:44px;width:auto;display:block}
+    .l-links{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+    .l-links a{color:#e9efec;text-decoration:none;font-weight:600;padding:.5rem .9rem;border-radius:6px}
+    .l-links a:hover{background:#2a3b45}
+    .l-links a[aria-current="page"]{background:#2a3b45}
+
+    /* Hero: sari-sari store photo */
+    .hero{
+      background:
+        linear-gradient(rgba(28,42,51,.72), rgba(28,42,51,.72)),
+        url("{% static 'images/tindahanbg.jpeg' %}") center / cover no-repeat;
+      background-color:var(--ink);
+      color:#fff;border-bottom:6px solid var(--ink);padding:4rem 2rem 4.5rem}
+    .hero-inner{max-width:1000px;margin:0 auto}
+    .hero h1{font-family:"Arial Black",Impact,sans-serif;font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.1;margin:0 0 .8rem}
+    .hero p{margin:0;font-size:1.05rem;max-width:34rem}
+
+    .l-section{max-width:1000px;margin:0 auto;padding:2.5rem 2rem 0}
+    .l-section:last-of-type{padding-bottom:2.5rem}
+
+    /* Messages from Django */
+    .msgs{list-style:none;margin:0 0 1rem;padding:0}
+    .msgs li{padding:.7rem 1rem;border:2px solid var(--ink);border-radius:8px;margin-bottom:.5rem;font-weight:600;background:#fff}
+    .msgs .success{background:var(--soft);border-color:var(--green);color:var(--green-dark)}
+    .msgs .error{background:#f8dedb;border-color:var(--red);color:var(--red)}
+    .msgs .warning{background:#fff7da;border-color:var(--sign)}
+
+    /* Layout: form on the left, today's numbers on the right */
+    .sale-grid{display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:1rem;align-items:start}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+
+    /* Cards and price tags */
+    .card{background:#fff;border:2px solid var(--ink);border-radius:4px 14px 14px 4px;padding:1.3rem 1.5rem}
+    .card h3{margin:0 0 1rem;font-family:"Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;font-size:1.25rem;color:var(--green-dark)}
+    .tag{position:relative;display:block;color:var(--ink);background:#fff;padding:1.1rem 1.2rem 1.1rem 2.6rem;border:2px solid var(--ink);border-radius:4px 14px 14px 4px}
+    .tag::before{content:"";position:absolute;left:.9rem;top:50%;width:.9rem;height:.9rem;margin-top:-.45rem;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+    .tag b{display:block;font-family:"Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;font-size:1rem;color:var(--green-dark)}
+    .tag strong{display:block;font-size:1.45rem;line-height:1.2}
+    .tag span{display:block;color:var(--muted);font-size:.85rem}
+
+    /* Record a sale form (same look as the Inventory page) */
+    .lbl{display:block;font-weight:700;margin-bottom:.4rem}
+    .field{margin-bottom:1.1rem}
+    .input{width:100%;font:inherit;font-size:1.05rem;padding:.85rem 1rem;border:2px solid #c8d3ce;border-radius:8px;background:#fff;color:var(--ink)}
+    .pays{display:flex;gap:.7rem;flex-wrap:wrap}
+    .pay{display:flex;align-items:center;gap:.5rem;font-weight:700;padding:.6rem 1rem;border:2px solid #c8d3ce;border-radius:8px;cursor:pointer;background:#fff}
+    .pay input{margin:0}
+    .help{color:var(--muted);font-size:.95rem;margin:.5rem 0 1.1rem}
+    .help a{color:var(--green-dark);font-weight:600}
+    .btn-dark{font:inherit;font-weight:700;font-size:1.05rem;background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:8px;padding:.8rem 1.4rem;cursor:pointer;transition:background .15s}
+    .btn-dark:hover{background:#2a3b45}
+
+    /* Charts (CSS only) */
+    .ch-grid{display:grid;grid-template-columns:1fr 2fr;gap:1rem;margin-top:1rem}
+    .ch-grid .card h3{font-size:1.1rem}
+    .donut{--p:0;width:180px;height:180px;border-radius:50%;margin:0 auto;display:grid;place-items:center;
+      background:conic-gradient(var(--green) 0 calc(var(--p) * 1%), var(--red) 0)}
+    .donut.empty{background:#dfe6e2}
+    .donut .hole{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .donut .hole b{font-size:1.7rem;line-height:1}
+    .donut .hole small{color:var(--muted);font-weight:600}
+    .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.2rem;margin-top:1rem;font-size:.9rem;color:var(--muted);font-weight:600}
+    .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+    .dot.red{background:var(--red)}.dot.green{background:var(--green)}.dot.yellow{background:var(--sign)}
+    .graph{display:flex;align-items:flex-end;gap:10px;height:220px;border-bottom:2px solid var(--ink);
+      background:repeating-linear-gradient(to top,transparent 0,transparent 54px,#e3e9e6 54px,#e3e9e6 55px)}
+    .day{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:4px;height:100%}
+    .bar{width:100%;max-width:26px;min-height:2px;border-radius:5px 5px 0 0}
+    .bar.revenue{background:var(--green)}
+    .bar.tubo{background:var(--sign)}
+    .labels{display:flex;gap:10px;margin-top:.5rem}
+    .labels span{flex:1;text-align:center;font-size:.85rem;color:var(--muted);font-weight:600}
+
+    /* History table */
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:.95rem}
+    th{text-align:left;background:var(--soft);color:var(--green-dark);padding:.6rem .7rem;white-space:nowrap}
+    td{padding:.6rem .7rem;border-bottom:1px solid #e3e9e6;white-space:nowrap}
+    .num{text-align:right}
+    .pill{display:inline-block;font-size:.75rem;font-weight:700;padding:.1rem .6rem;border-radius:999px;background:var(--soft);color:var(--green-dark)}
+    .pill.utang{background:#f8dedb;color:var(--red)}
+    .empty-row{color:var(--muted);text-align:center;padding:1.2rem 0}
+
+    /* Footer */
+    .l-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;background:var(--ink);color:#c8d3ce;padding:1.2rem 2rem;font-size:.9rem}
+    .l-footer p{margin:0}
+
+    @media (max-width:820px){ .sale-grid{grid-template-columns:1fr} .ch-grid{grid-template-columns:1fr} .hero{padding:2.5rem 1.2rem 3rem} .l-header,.l-footer{padding-left:1.2rem;padding-right:1.2rem} .l-section{padding:2rem 1.2rem 0} }
+    @media (max-width:520px){ .stats{grid-template-columns:1fr} .l-header{justify-content:center} }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important} html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <header class="l-header">
+    <a class="logo" href="{% url 'landing' %}">
+      <img src="{% static 'images/vendoralogo.png' %}" alt="VENDORA">
+    </a>
+    <nav class="l-links" aria-label="Main">
+      <a href="{% url 'landing' %}">Back to Dashboard</a>
+      {% comment %} <a href="#charts">Analytics</a>
+      <a href="#record" aria-current="page">Sales</a>
+      <a href="#history">History</a> {% endcomment %}
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <h1>Your sales, at a glance.</h1>
+        <p>Record every benta, see how much you earned today, and watch your tubo grow through the week.</p>
+      </div>
+    </section>
+
+    <!-- Record a sale + numbers -->
+    <section class="l-section" id="record">
+      {% if messages %}
+      <ul class="msgs" role="status">
+        {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      <div class="sale-grid">
+        <div class="card">
+          <h3>Record a sale</h3>
+          <form method="post" action="{% url 'record_sale' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="sales">
+
+            <div class="field">
+              <label class="lbl" for="f-product">Product</label>
+              <select class="input" id="f-product" name="product" required>
+                <option value="">Choose a product</option>
+                {% for p in sellable %}
+                <option value="{{ p.pk }}">{{ p.name }} (₱{{ p.price|floatformat:2 }}, {{ p.quantity }} left)</option>
+                {% endfor %}
+              </select>
+              {% if not sellable %}
+              <p class="help">No products are ready to sell yet. Add stock in <a href="{% url 'inventory' %}">Inventory</a> and set a selling price in the <a href="{% url 'calculator' %}">Main calculator</a>.</p>
+              {% endif %}
+            </div>
+
+            <div class="field">
+              <label class="lbl" for="f-qty">Quantity sold</label>
+              <input class="input" id="f-qty" name="quantity" type="number" min="1" step="1" value="1" required>
+            </div>
+
+            <div class="field">
+              <span class="lbl" id="pay-label">How did they pay?</span>
+              <div class="pays" role="radiogroup" aria-labelledby="pay-label">
+                <label class="pay"><input type="radio" name="payment" value="{{ cash_value }}" checked> Cash</label>
+                <label class="pay"><input type="radio" name="payment" value="{{ utang_value }}"> Utang</label>
+              </div>
+            </div>
+
+            <div id="customer-box" hidden>
+              <div class="field" style="margin-bottom:0">
+                <label class="lbl" for="f-customer">Customer name (for utang only)</label>
+                <input class="input" id="f-customer" name="customer_name" type="text" maxlength="100" placeholder="e.g. Aling Rosa" autocomplete="off">
+              </div>
+              <p class="help">An utang sale is added to that customer’s balance in the Customer ledger.</p>
+            </div>
+
+            <button type="submit" class="btn-dark">Save sale</button>
+          </form>
+        </div>
+
+        <div class="stats">
+          <div class="tag"><b>Today</b><strong>₱{{ today_total|floatformat:2 }}</strong><span>Sales so far today</span></div>
+          <div class="tag"><b>Last 7 days</b><strong>₱{{ summary.revenue|floatformat:2 }}</strong><span>{{ summary.count }} sale{{ summary.count|pluralize }}</span></div>
+          <div class="tag"><b>Tubo (7 days)</b><strong>₱{{ summary.tubo|floatformat:2 }}</strong><span>Sales minus puhunan</span></div>
+          <div class="tag"><b>Utang sales (7 days)</b><strong>₱{{ summary.utang|floatformat:2 }}</strong><span>Not yet paid in cash</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="l-section" id="charts">
+      <h2>Sales analytics</h2>
+      <div class="ch-grid">
+        <div class="card">
+          <h3>Cash vs utang sales</h3>
+          {% if summary.count %}
+          <div class="donut" style="--p:{{ summary.cash_pct }}">
+            <div class="hole"><b>{{ summary.cash_pct }}%</b><small>paid in cash</small></div>
+          </div>
+          {% else %}
+          <div class="donut empty">
+            <div class="hole"><b>0%</b><small>no sales yet</small></div>
+          </div>
+          {% endif %}
+          <div class="legend">
+            <span><i class="dot green"></i>Cash ₱{{ summary.cash|floatformat:2 }}</span>
+            <span><i class="dot red"></i>Utang ₱{{ summary.utang|floatformat:2 }}</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Sales vs tubo (last 7 days)</h3>
+          <div class="graph">
+            {% for d in summary.series %}
+            <div class="day">
+              <div class="bar revenue" style="height:{{ d.revenue_h }}%" title="{{ d.label }} sales: ₱{{ d.revenue|floatformat:2 }}"></div>
+              <div class="bar tubo" style="height:{{ d.tubo_h }}%" title="{{ d.label }} tubo: ₱{{ d.tubo|floatformat:2 }}"></div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="labels">
+            {% for d in summary.series %}<span>{{ d.label }}</span>{% endfor %}
+          </div>
+          <div class="legend">
+            <span><i class="dot green"></i>Sales</span>
+            <span><i class="dot yellow"></i>Tubo</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent sales -->
+    <section class="l-section" id="history">
+      <h2>Recent sales</h2>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Product</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th><th>Payment</th><th>Customer</th></tr>
+            </thead>
+            <tbody>
+              {% for s in recent_sales %}
+              <tr>
+                <td>{{ s.created_at|date:"M j, g:i A" }}</td>
+                <td>{{ s.product_name }}</td>
+                <td class="num">{{ s.quantity }}</td>
+                <td class="num">₱{{ s.unit_price|floatformat:2 }}</td>
+                <td class="num"><b>₱{{ s.total|floatformat:2 }}</b></td>
+                <td>{% if s.payment_type == utang_value %}<span class="pill utang">Utang</span>{% else %}<span class="pill">Cash</span>{% endif %}</td>
+                <td>{{ s.customer.name|default:"—" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="7" class="empty-row">No sales yet. Record your first sale above.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="l-footer">
+    <p>Lucena City, Quezon &nbsp;|&nbsp; 0900 000 0000 &nbsp;|&nbsp; vendora@gmail.com</p>
+    <p>&copy; VENDORA</p>
+  </footer>
+
+  <script>
+    // Show the customer name box only when the sale is on utang
+    (function () {
+      var box = document.getElementById('customer-box');
+      var name = document.getElementById('f-customer');
+      var radios = document.querySelectorAll('input[name="payment"]');
+      function sync(focusName) {
+        var checked = document.querySelector('input[name="payment"]:checked');
+        var utang = !!checked && checked.value === '{{ utang_value|escapejs }}';
+        box.hidden = !utang;
+        name.required = utang;
+        if (!utang) { name.value = ''; }
+        else if (focusName) { name.focus(); }
+      }
+      radios.forEach(function (r) { r.addEventListener('change', function () { sync(true); }); });
+      sync(false);
+    })();
+  </script>
+</body>
+</html>

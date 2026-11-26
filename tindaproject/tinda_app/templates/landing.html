@@ -1,0 +1,297 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome | VENDORA</title>
+  <style>
+    :root{
+      --ink:#1c2a33; --muted:#5d6b73; --bg:#eef2ee; --green:#1f6f46; --green-dark:#154d31;
+      --sign:#f4b400; --red:#b3261e; --soft:#e6f1ea;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:90px}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Verdana,sans-serif;line-height:1.5}
+    h1,h2{font-family:"Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;margin:0 0 .6rem;line-height:1.2}
+    h2{font-size:1.25rem}
+    :focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+
+    /* Header */
+    .l-header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;background:var(--ink);padding:.9rem 2rem}
+    .signboard{background:var(--sign);color:var(--ink);font-family:"Arial Black",Impact,sans-serif;letter-spacing:.04em;text-align:center;
+      padding:.45rem 1rem;font-size:.9rem;border:4px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 #0e171d;text-decoration:none}
+    .l-links{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+    .l-links a{color:#e9efec;text-decoration:none;font-weight:600;padding:.5rem .9rem;border-radius:6px}
+    .l-links a:hover{background:#2a3b45}
+    .l-links form{margin:0}
+    .btn-logout{background:var(--red);color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;transition:background .15s}
+    .btn-logout:hover{background:#8f1e18}
+
+    /* Hero: sari-sari store photo */
+    .hero{
+      background:
+        linear-gradient(rgba(28,42,51,.72), rgba(28,42,51,.72)),
+        url("{% static 'images/tindahanbg.jpeg' %}") center / cover no-repeat;
+      background-color:var(--ink);
+      color:#fff;border-bottom:6px solid var(--ink);padding:4rem 2rem 4.5rem}
+    .hero-inner{max-width:1000px;margin:0 auto}
+    .hero-hello{margin:0 0 .5rem;font-size:1.05rem}
+    .hero h1{font-family:"Arial Black",Impact,sans-serif;font-size:clamp(2rem,6vw,3.4rem);line-height:1.1;letter-spacing:-.01em;margin:0 0 1rem;max-width:760px}
+    .hero-text{font-size:1.1rem;max-width:34rem;margin:0 0 1.6rem}
+    .hero-actions{display:flex;gap:.8rem;flex-wrap:wrap}
+    .btn{display:inline-block;font:inherit;font-weight:700;border-radius:6px;padding:.7rem 1.3rem;text-decoration:none;transition:background .15s,color .15s}
+    .btn-sign{background:var(--sign);color:var(--ink);border:2px solid var(--sign)}
+    .btn-sign:hover{background:#ffd34d;border-color:#ffd34d}
+    .btn-ghost{background:transparent;color:#fff;border:2px solid #fff}
+    .btn-ghost:hover{background:#fff;color:var(--ink)}
+
+    /* Module price tags */
+    .l-section{max-width:1000px;margin:0 auto;padding:2.5rem 2rem}
+    .tags{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+    .tag{position:relative;display:block;text-decoration:none;color:var(--ink);background:#fff;
+      padding:1.1rem 1.2rem 1.1rem 2.6rem;border:2px solid var(--ink);border-radius:4px 14px 14px 4px}
+    .tag::before{content:"";position:absolute;left:.9rem;top:50%;width:.9rem;height:.9rem;margin-top:-.45rem;
+      border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+    a.tag:hover{background:#fff7da}
+    .tag b{display:block;font-family:"Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;font-size:1.15rem;color:var(--green-dark)}
+    .tag span{display:block;color:var(--muted);font-size:.9rem}
+    .tag.soon{opacity:.65;cursor:not-allowed}
+    .tag em{display:inline-block;margin-top:.4rem;font-style:normal;font-size:.75rem;font-weight:700;background:var(--sign);color:var(--ink);padding:.1rem .6rem;border-radius:999px}
+
+    /* Utang analytics: donut chart + bar graph (CSS only, no JavaScript) */
+    .ch-grid{display:grid;grid-template-columns:1fr 2fr;gap:1rem;margin-top:1rem}
+    .ch-card{background:#fff;border:2px solid var(--ink);border-radius:4px 14px 14px 4px;padding:1.3rem 1.5rem}
+    .ch-card h3{margin:0 0 1rem;font-family:"Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;font-size:1.1rem;color:var(--green-dark)}
+
+    .donut{--p:0;width:180px;height:180px;border-radius:50%;margin:0 auto;display:grid;place-items:center;
+      background:conic-gradient(var(--green) 0 calc(var(--p) * 1%), var(--red) 0)}
+    .donut.empty{background:#dfe6e2}
+    .donut .hole{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .donut .hole b{font-size:1.7rem;line-height:1}
+    .donut .hole small{color:var(--muted);font-weight:600}
+
+    .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.2rem;margin-top:1rem;font-size:.9rem;color:var(--muted);font-weight:600}
+    .dot{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+    .dot.red{background:var(--red)}.dot.green{background:var(--green)}
+
+    .graph{display:flex;align-items:flex-end;gap:10px;height:220px;border-bottom:2px solid var(--ink);
+      background:repeating-linear-gradient(to top, transparent 0, transparent 54px, #e3e9e6 54px, #e3e9e6 55px)}
+    .day{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:4px;height:100%}
+    .bar{width:100%;max-width:26px;min-height:2px;border-radius:5px 5px 0 0}
+    .bar.utang{background:var(--red)}
+    .bar.paid{background:var(--green)}
+    .labels{display:flex;gap:10px;margin-top:.5rem}
+    .labels span{flex:1;text-align:center;font-size:.85rem;color:var(--muted);font-weight:600}
+
+    /* Sales analytics extras */
+    .bar.revenue{background:var(--green)}
+    .bar.tubo{background:var(--sign)}
+    .dot.yellow{background:var(--sign)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+    .stat{background:#fff;border:2px solid var(--ink);border-radius:4px 14px 14px 4px;padding:.9rem 1.2rem}
+    .stat small{display:block;color:var(--muted);font-weight:600}
+    .stat b{font-family:"Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;font-size:1.4rem;color:var(--green-dark)}
+
+    /* About + Contact */
+    .info{background:#fff;border:2px solid var(--ink);border-radius:4px 14px 14px 4px;padding:1.3rem 1.5rem;margin-top:.6rem}
+    .info p{margin:.2rem 0}
+    .info a{color:var(--green-dark);font-weight:600}
+
+    /* Footer */
+    .l-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;
+      background:var(--ink);color:#c8d3ce;padding:1.2rem 2rem;font-size:.9rem}
+    .l-footer p{margin:0}
+
+    @media (max-width:820px){ .tags{grid-template-columns:repeat(2,1fr)} .ch-grid{grid-template-columns:1fr} .hero{padding:2.5rem 1.2rem 3rem} .l-header,.l-footer{padding-left:1.2rem;padding-right:1.2rem} .l-section{padding:2rem 1.2rem} }
+    @media (max-width:520px){ .tags{grid-template-columns:1fr} .stats{grid-template-columns:1fr} .l-header{justify-content:center} }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important} html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <header class="l-header">
+    <a href="{% url 'landing' %}" style="display:block;line-height:0;">
+  <img src="{% static 'images/vendoralogo.png' %}" alt="VENDORA" style="height:44px;width:auto;display:block;">
+</a>
+    <nav class="l-links" aria-label="Main">
+      <!-- <a href="{% url 'landing' %}">Dashboard</a> -->
+      <a href="#analytics">Analytics</a>
+      <a href="#about">About us</a>
+      <a href="#contact">Contact</a>
+      <button type="button" class="btn-logout" onclick="document.getElementById('logout-overlay').style.display='flex'">Logout</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="hero-hello">Welcome back, <b>{{ user.username|default:"friend" }}</b></p>
+        <h1>Your tindahan, all in one place.</h1>
+        {% comment %} <h1>BADING SI LAYNARD</h1> {% endcomment %}
+        <p class="hero-text">Compute your puhunan and tubo, check what is left on the shelf, and see who still has utang.</p>
+        <div class="hero-actions">
+          <!-- <a class="btn btn-sign" href="#modules">Open dashboard</a>
+          <a class="btn btn-ghost" href="{% url 'calculator' %}">Go to main calculator</a> -->
+        </div>
+      </div>
+    </section>
+
+    <section class="l-section" id="modules">
+      <h2>What do you want to do?</h2>
+      <div class="tags">
+        <a class="tag" href="{% url 'calculator' %}"><b>Main calculator</b><span>Find your puhunan and tubo for an item.</span></a>
+        <a class="tag" href="{% url 'inventory' %}"><b>Inventory</b><span>Add items and watch low stock.</span></a>        <a class="tag" href="{% url 'ledger' %}"><b>Customer ledger</b><span>Record utang and bayad per customer.</span></a>
+        <a class="tag" href="{% url 'transactions' %}"><b>Transactions</b><span>Look back at your sales history.</span></a>        
+        <a class="tag" href="{% url 'sales'%}"><b>Sales</b><span>Record your sale.</span></a>
+        {% comment %} <a class="tag" href="#contact"><b>Contact</b><span>Address, phone, and email.</span></a> {% endcomment %}
+      </div>
+    </section>
+
+    <!-- Utang analytics -->
+    <section class="l-section" id="analytics" style="padding-top:0">
+      <h2>Utang analytics</h2>
+      <div class="ch-grid">
+
+        <!-- Donut chart: how much utang was collected -->
+        <div class="ch-card">
+          <h3>Utang collected</h3>
+          {% if total_utang %}
+          <div class="donut" style="--p:{{ collected_pct }}">
+            <div class="hole"><b>{{ collected_pct }}%</b><small>paid back</small></div>
+          </div>
+          {% else %}
+          <div class="donut empty">
+            <div class="hole"><b>0%</b><small>no utang yet</small></div>
+          </div>
+          {% endif %}
+          <div class="legend">
+            <span><i class="dot green"></i>Paid ₱{{ total_paid|floatformat:2 }}</span>
+            <span><i class="dot red"></i>Owed ₱{{ total_owed|floatformat:2 }}</span>
+          </div>
+        </div>
+
+        <!-- Bar graph: utang vs payments, last 7 days -->
+        <div class="ch-card">
+          <h3>Utang vs payments (last 7 days)</h3>
+          <div class="graph">
+            {% for d in week %}
+            <div class="day">
+              <div class="bar utang" style="height:{{ d.utang_h }}%" title="{{ d.label }} utang: ₱{{ d.utang|floatformat:2 }}"></div>
+              <div class="bar paid" style="height:{{ d.paid_h }}%" title="{{ d.label }} paid: ₱{{ d.paid|floatformat:2 }}"></div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="labels">
+            {% for d in week %}<span>{{ d.label }}</span>{% endfor %}
+          </div>
+          <div class="legend">
+            <span><i class="dot red"></i>Utang added</span>
+            <span><i class="dot green"></i>Payments received</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Sales analytics -->
+    <section class="l-section" id="sales" style="padding-top:0">
+      <h2>Sales analytics</h2>
+
+      {% if sales.count %}
+      <div class="stats">
+        <div class="stat"><small>Sales (7 days)</small><b>₱{{ sales.revenue|floatformat:2 }}</b></div>
+        <div class="stat"><small>Tubo (7 days)</small><b>₱{{ sales.tubo|floatformat:2 }}</b></div>
+        <div class="stat"><small>Number of sales</small><b>{{ sales.count }}</b></div>
+      </div>
+      {% endif %}
+
+      <div class="ch-grid">
+
+        <!-- Donut: cash vs utang sales -->
+        <div class="ch-card">
+          <h3>Cash vs utang sales</h3>
+          {% if sales.count %}
+          <div class="donut" style="--p:{{ sales.cash_pct }}">
+            <div class="hole"><b>{{ sales.cash_pct }}%</b><small>paid in cash</small></div>
+          </div>
+          {% else %}
+          <div class="donut empty">
+            <div class="hole"><b>0%</b><small>no sales yet</small></div>
+          </div>
+          {% endif %}
+          <div class="legend">
+            <span><i class="dot green"></i>Cash ₱{{ sales.cash|floatformat:2 }}</span>
+            <span><i class="dot red"></i>Utang ₱{{ sales.utang|floatformat:2 }}</span>
+          </div>
+        </div>
+
+        <!-- Bar graph: revenue vs tubo, last 7 days -->
+        <div class="ch-card">
+          <h3>Sales vs tubo (last 7 days)</h3>
+          <div class="graph">
+            {% for d in sales.series %}
+            <div class="day">
+              <div class="bar revenue" style="height:{{ d.revenue_h }}%" title="{{ d.label }} sales: ₱{{ d.revenue|floatformat:2 }}"></div>
+              <div class="bar tubo" style="height:{{ d.tubo_h }}%" title="{{ d.label }} tubo: ₱{{ d.tubo|floatformat:2 }}"></div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="labels">
+            {% for d in sales.series %}<span>{{ d.label }}</span>{% endfor %}
+          </div>
+          <div class="legend">
+            <span><i class="dot green"></i>Sales</span>
+            <span><i class="dot yellow"></i>Tubo</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="l-section" id="about" style="padding-top:0">
+      <h2>About us</h2>
+      <div class="info">
+        <p>VENDORA helps sari-sari store owners compute their puhunan and tubo, keep track of stock, and record who still has utang, all in one simple place.</p>
+      </div>
+    </section>
+
+    <section class="l-section" id="contact" style="padding-top:0">
+      <h2>Contact</h2>
+      <div class="info">
+        <p><b>Address:</b> Lucena City, Quezon</p>
+        <p><b>Phone:</b> <a href="tel:09000000000">0900 000 0000</a></p>
+        <p><b>Email:</b> <a href="mailto:vendora@gmail.com">vendora@gmail.com</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="l-footer">
+    <p>Lucena City, Quezon &nbsp;|&nbsp; 0900 000 0000 &nbsp;|&nbsp; vendora@gmail.com</p>
+    <p>&copy; VENDORA</p>
+  </footer>
+
+  <!-- Logout confirmation popup -->
+  <div id="logout-overlay"
+    style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(28,42,51,.72);align-items:center;justify-content:center;padding:1rem;z-index:9999;">
+    <div style="width:100%;max-width:340px;background:#fff;border:2px solid #1c2a33;border-radius:4px 14px 14px 4px;padding:1.5rem;box-shadow:5px 5px 0 #0e171d;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;color:#1c2a33;">
+      <h2 style="margin:0 0 .4rem;font-size:1.3rem;color:#154d31;">Log out?</h2>
+      <p style="margin:0 0 1.2rem;color:#5d6b73;">Are you sure you want to log out?</p>
+
+      <div style="display:flex;gap:.6rem;">
+        <button type="button" onclick="document.getElementById('logout-overlay').style.display='none'"
+          style="flex:1;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#1c2a33;border:2px solid #1c2a33;border-radius:6px;padding:.7rem 1rem;">
+          Cancel
+        </button>
+
+        <form method="post" action="{% url 'logout' %}" style="flex:1;margin:0;">
+          {% csrf_token %}
+          <button type="submit"
+            style="width:100%;font:inherit;font-weight:700;cursor:pointer;background:#1f6f46;color:#fff;border:2px solid #1f6f46;border-radius:6px;padding:.7rem 1rem;">
+            Yes, log out
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

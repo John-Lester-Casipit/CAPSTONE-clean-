@@ -1,0 +1,264 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory | VENDORA</title>
+  <style>
+    :root{
+      --ink:#1c2a33; --muted:#5d6b73; --bg:#eef2ee; --green:#1f6f46; --green-dark:#154d31;
+      --sign:#f4b400; --red:#b3261e; --soft:#e6f1ea; --line:#c9d3ce;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:90px}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Verdana,sans-serif;line-height:1.5}
+    h1,h2,h3{font-family:"Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;margin:0 0 .6rem;line-height:1.2}
+    h2{font-size:1.25rem}
+    :focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+
+    /* Header */
+    .l-header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;background:var(--ink);padding:.9rem 2rem}
+    .signboard{background:var(--sign);color:var(--ink);font-family:"Arial Black",Impact,sans-serif;letter-spacing:.04em;text-align:center;
+      padding:.45rem 1rem;font-size:.9rem;border:4px solid var(--ink);border-radius:6px;box-shadow:3px 3px 0 #0e171d;text-decoration:none}
+    .l-links{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+    .l-links a{color:#e9efec;text-decoration:none;font-weight:600;padding:.5rem .9rem;border-radius:6px}
+    .l-links a:hover{background:#2a3b45}
+    .l-links a.current{background:#2a3b45;color:var(--sign)}
+    .l-links form{margin:0}
+    .btn-logout{background:var(--red);color:#fff;border:0;border-radius:6px;padding:.55rem 1rem;font:inherit;font-weight:600;cursor:pointer;transition:background .15s}
+    .btn-logout:hover{background:#8f1e18}
+
+    /* Hero: sari-sari store photo */
+    .hero{
+      background:
+        linear-gradient(rgba(28,42,51,.72), rgba(28,42,51,.72)),
+        url("{% static 'images/tindahanbg.jpeg' %}") center / cover no-repeat;
+      background-color:var(--ink);
+      color:#fff;border-bottom:6px solid var(--ink);padding:3rem 2rem 3.2rem}
+    .hero-inner{max-width:1100px;margin:0 auto}
+    .hero-hello{margin:0 0 .5rem;font-size:1.05rem}
+    .hero h1{font-family:"Arial Black",Impact,sans-serif;font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.1;letter-spacing:-.01em;margin:0 0 .8rem;max-width:760px}
+    .hero-text{font-size:1.1rem;max-width:36rem;margin:0}
+
+    /* Layout */
+    .wrap{max-width:1100px;margin:0 auto;padding:2rem 2rem 3rem}
+    .block{margin-bottom:2rem}
+
+    /* Messages */
+    .msg{padding:.8rem 1.1rem;border-radius:4px 12px 12px 4px;margin-bottom:.6rem;font-weight:600;border:2px solid var(--ink);border-left-width:8px;background:#fff}
+    .msg.success{border-color:var(--green);background:#e3f5ea;color:#14532d}
+    .msg.error{border-color:var(--red);background:#fde8e7;color:#7f1d1d}
+    .msg.warning,.msg.info{border-color:var(--sign);background:#fff4d6;color:#5c4400}
+
+    /* Stat tags */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+    .stat{position:relative;background:#fff;border:2px solid var(--ink);border-radius:4px 14px 14px 4px;padding:1rem 1.2rem 1rem 2.6rem}
+    .stat::before{content:"";position:absolute;left:.9rem;top:50%;width:.9rem;height:.9rem;margin-top:-.45rem;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+    .stat small{display:block;color:var(--muted);font-weight:600;font-size:.85rem}
+    .stat b{display:block;font-family:"Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;font-size:1.6rem;color:var(--green-dark)}
+    .stat.warn b{color:#8a6100}
+    .stat.bad b{color:var(--red)}
+
+    /* Low stock alert */
+    .alert{background:#fff4d6;border:2px solid var(--ink);border-left:8px solid var(--sign);border-radius:4px 12px 12px 4px;padding:.9rem 1.2rem;margin-bottom:2rem}
+    .alert b{color:#5c4400}
+    .alert ul{margin:.4rem 0 0;padding-left:1.4rem}
+    .alert li{margin:.15rem 0}
+
+    /* Cards */
+    .card{background:#fff;border:2px solid var(--ink);border-radius:4px 14px 14px 4px;padding:1.3rem 1.5rem}
+    .card h2{color:var(--green-dark)}
+    .forms{max-width:640px;margin-bottom:2rem}
+    .confirm{border-color:var(--red);border-left-width:8px;margin-bottom:2rem}
+    .confirm h2{color:var(--red)}
+
+    /* Forms */
+    label{display:block;font-weight:600;font-size:.9rem;margin:.8rem 0 .25rem}
+    input[type=text],input[type=number],select{width:100%;padding:.65rem .75rem;border:2px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+    input:focus,select:focus{outline:none;border-color:var(--sign)}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:0 .9rem}
+    .note{color:var(--muted);font-size:.88rem;margin:.35rem 0 0}
+    .actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.1rem}
+
+    /* Buttons */
+    .btn{display:inline-block;font:inherit;font-weight:700;border-radius:6px;padding:.65rem 1.2rem;text-decoration:none;cursor:pointer;border:2px solid transparent;transition:background .15s,color .15s}
+    .btn-sign{background:var(--sign);color:var(--ink);border-color:var(--sign)}
+    .btn-sign:hover{background:#ffd34d;border-color:#ffd34d}
+    .btn-dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .btn-dark:hover{background:#2a3b45}
+    .btn-ghost{background:#fff;color:var(--ink);border-color:var(--ink)}
+    .btn-ghost:hover{background:#fff7da}
+    .btn-danger{background:var(--red);color:#fff;border-color:var(--red)}
+    .btn-danger:hover{background:#8f1e18;border-color:#8f1e18}
+    .btn-sm{padding:.3rem .8rem;font-size:.85rem}
+
+    /* Tables */
+    .scroll{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:560px}
+    th,td{text-align:left;padding:.7rem .6rem;border-bottom:1px solid #e1e8e4}
+    th{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+    .num{text-align:right;white-space:nowrap}
+    .row-actions{display:flex;gap:.4rem;justify-content:flex-end}
+    .badge{display:inline-block;padding:.1rem .7rem;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+    .badge.ok{background:#e3f5ea;color:#14532d}
+    .badge.low{background:#fff4d6;color:#5c4400}
+    .badge.out{background:#fde8e7;color:var(--red)}
+    .empty{color:var(--muted);padding:.8rem 0;margin:0}
+    .foot{text-align:center;margin-top:2rem}
+
+    /* Footer */
+    .l-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;background:var(--ink);color:#c8d3ce;padding:1.2rem 2rem;font-size:.9rem}
+    .l-footer p{margin:0}
+
+    @media (max-width:860px){ .stats{grid-template-columns:repeat(2,1fr)} .hero{padding:2.2rem 1.2rem 2.5rem} .wrap{padding:1.5rem 1.2rem 2.5rem} .l-header,.l-footer{padding-left:1.2rem;padding-right:1.2rem} }
+    @media (max-width:520px){ .stats{grid-template-columns:1fr} .two{grid-template-columns:1fr} .l-header{justify-content:center} }
+    @media (prefers-reduced-motion:reduce){*{transition:none!important} html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <header class="l-header">
+<a href="{% url 'landing' %}" style="display:block;line-height:0;">
+  <img src="{% static 'images/vendoralogo.png' %}" alt="VENDORA" style="height:44px;width:auto;display:block;">
+</a>    <nav class="l-links" aria-label="Main">
+      <a href="{% url 'landing' %}">Back to Dashboard</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      {% comment %} <p class="hero-hello">Welcome back, <b>{{ user.username|default:"friend" }}</b></p> {% endcomment %}
+      <h1>Inventory management</h1>
+      <p class="hero-text">Add products, record sales, and keep an eye on what is left on the shelf.</p>
+    </div>
+  </section>
+
+  <main class="wrap">
+
+    {% if messages %}
+    <div class="block" style="margin-bottom:1.2rem">
+      {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Summary -->
+    <div class="block">
+      <div class="stats">
+        <div class="stat"><small>Products</small><b>{{ product_count }}</b></div>
+        <div class="stat warn"><small>Low stock ({{ low_level }} or fewer)</small><b>{{ low_count }}</b></div>
+        <div class="stat bad"><small>Out of stock</small><b>{{ out_count }}</b></div>
+        <div class="stat"><small>Stock value (puhunan)</small><b>₱{{ stock_value|floatformat:2 }}</b></div>
+      </div>
+    </div>
+
+    <!-- Low-stock alert -->
+    {% if needs_restock %}
+    <div class="alert" role="alert">
+      <b>Low stock alert:</b>
+      <ul>
+        {% for p in needs_restock %}
+        <li>{{ p.name }} ({% if p.quantity == 0 %}out of stock{% else %}{{ p.quantity }} left{% endif %})</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- Delete: confirm step -->
+    {% if delete_product %}
+    <div class="card confirm block" id="confirm">
+      <h2>Delete {{ delete_product.name }}?</h2>
+      <p style="margin:0">This removes the product from your inventory. Your past sales stay in the history. You can't undo this.</p>
+      <form method="post" action="{% url 'delete_product' %}" class="actions">
+        {% csrf_token %}
+        <input type="hidden" name="product_id" value="{{ delete_product.pk }}">
+        <input type="hidden" name="confirm" value="yes">
+        <button type="submit" class="btn btn-danger">Yes, delete it</button>
+        <a class="btn btn-ghost" href="{% url 'inventory' %}">No, keep it</a>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- Form: add/edit product -->
+    <div class="forms">
+
+      <div class="card" id="product-form">
+        <h2>{% if edit_product %}Edit product{% else %}Add a product{% endif %}</h2>
+        <form method="post" action="{% url 'save_product' %}">
+          {% csrf_token %}
+          {% if edit_product %}<input type="hidden" name="product_id" value="{{ edit_product.pk }}">{% endif %}
+
+          <label for="p-name">Product name</label>
+          <input id="p-name" name="name" type="text" maxlength="100" required placeholder="e.g. Lucky Me noodles" autocomplete="off" value="{{ edit_product.name|default:'' }}">
+
+          <label for="p-category">Kategorya (markup)</label>
+          <select id="p-category" name="category">
+            {% for key, label in categories %}
+            <option value="{{ key }}"{% if edit_product.category == key %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <p class="note">The Main calculator uses this to set the markup automatically.</p>
+
+          <label for="p-qty">Quantity in stock</label>
+          <input id="p-qty" name="quantity" type="number" min="0" step="1" required inputmode="numeric" placeholder="0" value="{{ edit_product.quantity|default_if_none:'' }}">
+          <p class="note">The puhunan and selling price are set in the <a href="{% url 'calculator' %}">Main calculator</a>. You will get a low-stock alert when {{ low_level }} or fewer pieces are left.</p>
+          {% if edit_product and edit_product.price > 0 %}
+          <label style="display:flex;align-items:center;gap:.5rem;font-weight:600">
+            <input type="checkbox" name="reset_price" value="1" style="width:auto;margin:0"> Calculate the puhunan and selling price again in the Main calculator
+          </label>
+          {% endif %}
+
+          <div class="actions">
+            <button type="submit" class="btn btn-sign">{% if edit_product %}Save changes{% else %}Save product{% endif %}</button>
+            {% if edit_product %}<a class="btn btn-ghost" href="{% url 'inventory' %}">Cancel</a>{% endif %}
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- Product list -->
+    <div class="card block">
+      <h2>Your products</h2>
+      {% if products %}
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Product</th><th class="num">Puhunan</th><th class="num">Price</th><th class="num">In stock</th><th>Status</th><th class="num">Actions</th></tr>
+          </thead>
+          <tbody>
+          {% for p in products %}
+            <tr>
+              <td><b>{{ p.name }}</b></td>
+              <td class="num">{% if p.price > 0 %}₱{{ p.cost|floatformat:2 }}{% else %}&mdash;{% endif %}</td>
+              <td class="num">{% if p.price > 0 %}₱{{ p.price|floatformat:2 }}{% else %}<span class="badge low">No price yet</span>{% endif %}</td>
+              <td class="num">{{ p.quantity }}</td>
+              <td>
+                {% if p.is_out %}<span class="badge out">Out of stock</span>
+                {% elif p.is_low %}<span class="badge low">Low stock</span>
+                {% else %}<span class="badge ok">In stock</span>{% endif %}
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a class="btn btn-ghost btn-sm" href="{% url 'inventory' %}?edit={{ p.pk }}#product-form">Edit</a>
+                  <a class="btn btn-danger btn-sm" href="{% url 'inventory' %}?delete={{ p.pk }}#confirm">Delete</a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty">No products yet. Use the form above to add your first product.</p>
+      {% endif %}
+    </div>
+
+    <div class="foot"><a class="btn btn-sign" href="{% url 'landing' %}">Return to dashboard</a></div>
+  </main>
+
+  <footer class="l-footer">
+    <p>Lucena City, Quezon &nbsp;|&nbsp; 0900 000 0000 &nbsp;|&nbsp; vendora@gmail.com</p>
+    <p>&copy; VENDORA</p>
+  </footer>
+</body>
+</html>
